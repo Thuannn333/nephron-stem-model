@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Hình Động Nephron Của Thận — Phiên Bản STEM Trực Quan</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #1e293b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    h1 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    h2 { margin: 0; font-size: 0.92rem; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+      background: var(--secondary); color: var(--secondary-fg); border: 1px solid var(--border);
+    }
+    .btn {
+      font-family: inherit; font-size: 12px; padding: 6px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.primary, .btn.active {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 700;
+    }
+    .btn.sec { background: var(--secondary); color: var(--secondary-fg); }
+    .btn-group {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .btn-group .btn { border: none; border-radius: 0; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(290px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .board-card { padding: 0; overflow: hidden; }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1120 / 670;
+      background: var(--content);
+      user-select: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hover-tip {
+      display: none; pointer-events: none; position: absolute; top: 12px; right: 12px;
+      padding: 6px 11px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+    .hud-top { position: absolute; top: 12px; left: 12px; display: none; flex-wrap: wrap; gap: 6px; }
+    .hud-hint {
+      position: absolute; bottom: 12px; left: 12px; display: none; pointer-events: none;
+      padding: 5px 10px; border-radius: 7px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); opacity: 0.94;
+    }
+    .hud-zoom { position: absolute; bottom: 12px; right: 12px; display: none; gap: 4px; }
+    .hud-zoom .btn { padding: 4px 10px; font-weight: 700; }
+
+    .legend-bar {
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .diamond { width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); display: inline-block; }
+    .tri { width: 11px; height: 11px; display: inline-block; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box {
+      padding: 9px 10px; border-radius: 8px; background: var(--content); border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .stat-val { font-size: 1rem; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+    .kv { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
+    .ctrl-sep { padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="card between">
+      <div>
+        <div class="row">
+          <h1>Mô Hình Động Nephron Của Thận (Phong cách Mô hình STEM)</h1>
+          <span class="badge">Chủ đề 8: Thận – Nhà máy lọc máu</span>
+        </div>
+        <div class="sub">
+          Tương tác trực tiếp trên bảng: Nhấn <strong>van xanh</strong> điều tiết Quai Henle • Nhấn <strong>ống tiêm đỏ</strong> bơm chất bài tiết • Nhấn từng bộ phận để thuyết trình
+        </div>
+      </div>
+      <div class="row">
+        <div class="btn-group">
+          <button id="btnView2D" class="btn active">📐 Xem thẳng 2D</button>
+          <button id="btnView3D" class="btn">🧊 Xem nổi 3D</button>
+        </div>
+        <button id="btnPlay" class="btn primary">⏸ Tạm dừng</button>
+        <button id="btnInject" class="btn">💉 Bơm ống tiêm</button>
+        <button id="btnEmptyBottle" class="btn">🫗 Xả chai nước tiểu</button>
+        <button id="btnFullscreen" class="btn sec">⛶ Toàn màn hình</button>
+        <button id="btnTheme" class="btn">🌙 Tối</button>
+      </div>
+    </header>
+
+    <!-- 4-Step Presentation Tour -->
+    <section class="card between" style="padding:10px 14px;">
+      <div class="row" style="gap:6px;">
+        <span style="font-size:12px; font-weight:700; color:var(--muted);">Trình diễn theo bước:</span>
+        <button data-tour="0" class="btn tour-btn active">Toàn bộ mô hình</button>
+        <button data-tour="1" class="btn tour-btn">Bước 1: Lọc tại Cầu thận</button>
+        <button data-tour="2" class="btn tour-btn">Bước 2: Tái hấp thu (Ống gần &amp; Quai Henle)</button>
+        <button data-tour="3" class="btn tour-btn">Bước 3: Bài tiết (Ống tiêm &amp; Ống xa)</button>
+        <button data-tour="4" class="btn tour-btn">Bước 4: Cô đặc &amp; Thu Nước tiểu</button>
+      </div>
+      <div class="row" style="font-size:12px; color:var(--muted); gap:14px;">
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input id="chkLabels" type="checkbox" checked style="accent-color:var(--primary);" /> Hiện nhãn gọi tên
+        </label>
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input id="chkParticles" type="checkbox" checked style="accent-color:var(--primary);" /> Hiện hạt phân tử
+        </label>
+      </div>
+    </section>
+
+    <!-- Main Layout -->
+    <div class="grid-main">
+      <!-- Left: Interactive STEM Board + Classroom Explanation -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div id="boardCard" class="card board-card">
+          <div class="stage-wrap">
+            <canvas id="stemCanvas"></canvas>
+            <div id="hoverTip" class="hover-tip"></div>
+
+            <div id="hud3D" class="hud-top">
+              <button data-cam="iso" class="btn cam-btn active" style="padding:4px 9px;">Góc nghiêng 3D</button>
+              <button data-cam="bowman" class="btn cam-btn" style="padding:4px 9px;">Cận Nang Bowman</button>
+              <button data-cam="loop" class="btn cam-btn" style="padding:4px 9px;">Quai Henle &amp; Ống tiêm</button>
+              <button data-cam="top" class="btn cam-btn" style="padding:4px 9px;">Từ trên cao</button>
+              <button id="btnAutoOrbit" class="btn" style="padding:4px 9px;">↻ Tự xoay</button>
+            </div>
+            <div id="hud3DHint" class="hud-hint">
+              Kéo chuột: Xoay 3D • Cuộn chuột: Thu phóng • Nhấn van xanh / ống tiêm để thao tác
+            </div>
+            <div id="hud3DZoom" class="hud-zoom">
+              <button id="btnZIn" class="btn">+</button>
+              <button id="btnZOut" class="btn">−</button>
+              <button id="btnZReset" class="btn">⟲</button>
+            </div>
+          </div>
+
+          <div class="legend-bar">
+            <div class="row" style="gap:12px;">
+              <span style="font-weight:700; color:var(--muted);">Chú giải:</span>
+              <span class="row" style="gap:5px;"><span class="dot" style="background:#dc2626"></span>Máu (Hồng cầu, Protein)</span>
+              <span class="row" style="gap:5px;"><span class="dot" style="background:#38bdf8"></span>Nước (H₂O)</span>
+              <span class="row" style="gap:5px;"><span class="diamond" style="background:#facc15"></span>Glucose</span>
+              <span class="row" style="gap:5px;"><span class="dot" style="background:#fb923c"></span>Muối Na⁺/Cl⁻</span>
+              <span class="row" style="gap:5px;"><span class="tri" style="background:#10b981"></span>Chất thải bài tiết (Urea, H⁺, K⁺)</span>
+            </div>
+            <span id="fpsInfo" style="color:var(--muted); font-family:ui-monospace, monospace;">Trạng thái: Đang chảy</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="between" style="margin-bottom:6px;">
+            <h2 id="explainTitle">Tổng quan Mô hình động Nephron — Nhà máy lọc máu của thận</h2>
+            <span id="explainBadge" class="badge">Nhấn vào bất kỳ bộ phận nào trên bảng</span>
+          </div>
+          <p id="explainBody" style="margin:0; font-size:13px; color:var(--muted); line-height:1.55;">
+            Máu giàu chất thải theo <strong>Động mạch đến</strong> vào <strong>Cầu thận</strong> (cuộn mao mạch đỏ bên trong chai <strong>Nang Bowman</strong>). Áp suất máu đẩy nước và các chất nhỏ qua màng lọc xuống <strong>Ống lượn gần</strong> tạo nước tiểu đầu, còn hồng cầu và protein theo <strong>Động mạch đi</strong> ra ngoài. Dịch lọc đi qua <strong>van xanh</strong> vào <strong>Quai Henle</strong> hình chữ U để cô đặc, tiếp nhận thêm chất bài tiết từ <strong>ống tiêm đỏ</strong> tại <strong>Ống lượn xa</strong>, rồi đổ qua <strong>Ống góp</strong> xuống chai <strong>NƯỚC TIỂU</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Classroom Experiment Controls -->
+      <aside style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card">
+          <h2 style="margin-bottom:8px;">Thí nghiệm nhanh</h2>
+          <div class="grid-2">
+            <button data-sc="normal" class="btn sc-btn active">Bình thường</button>
+            <button data-sc="drink" class="btn sc-btn">Uống nhiều nước</button>
+            <button data-sc="thirsty" class="btn sc-btn">Thiếu nước / Khát</button>
+            <button data-sc="diabetes" class="btn sc-btn">Đái tháo đường</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <h2>Kết quả đo trên mô hình</h2>
+          <div class="grid-2">
+            <div class="stat-box"><div style="color:var(--muted);">Mức lọc (GFR)</div><div id="outGFR" class="stat-val">125 mL/p</div></div>
+            <div class="stat-box"><div style="color:var(--muted);">Nước tiểu/ngày</div><div id="outUrineDay" class="stat-val">1.50 L</div></div>
+            <div class="stat-box"><div style="color:var(--muted);">Mức chai thu</div><div id="outBottle" class="stat-val">30%</div></div>
+            <div class="stat-box"><div style="color:var(--muted);">Độ cô đặc</div><div id="outOsm" class="stat-val">635 mOsm</div></div>
+          </div>
+          <div class="stat-box" style="display:flex; flex-direction:column; gap:5px;">
+            <div class="kv"><span style="color:var(--muted);">Van xanh Quai Henle:</span><span id="outValve" class="mono" style="color:var(--primary);">Mở 100%</span></div>
+            <div class="kv"><span style="color:var(--muted);">Ống tiêm bài tiết:</span><span id="outSyringe" class="mono">Sẵn sàng (nhấn bơm)</span></div>
+            <div class="kv"><span style="color:var(--muted);">Đường trong dịch lọc:</span><span id="outGlucose" class="mono" style="color:var(--success);">Không có (0)</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:8px;">Điều khiển mô hình</h2>
+
+          <div style="font-size:12px;">
+            <div class="kv"><label for="slPressure">Áp suất máu đầu vào (MAP)</label><span id="lblPressure" class="mono">95 mmHg</span></div>
+            <input id="slPressure" type="range" min="60" max="150" value="95" />
+            <div class="kv" style="color:var(--muted); font-size:11px;"><span>Yếu (lọc ít)</span><span>Mạnh (lọc nhanh)</span></div>
+          </div>
+
+          <div class="ctrl-sep" style="font-size:12px;">
+            <div class="kv"><label for="slADH">Hormone ADH (Cô đặc Ống góp)</label><span id="lblADH" class="mono">55%</span></div>
+            <input id="slADH" type="range" min="0" max="100" value="55" />
+            <div class="kv" style="color:var(--muted); font-size:11px;"><span>Loãng, nhiều</span><span>Đậm đặc, ít</span></div>
+          </div>
+
+          <div class="ctrl-sep" style="font-size:12px;">
+            <div class="kv"><label for="slGlu">Nồng độ Glucose máu</label><span id="lblGlu" class="mono">95 mg/dL</span></div>
+            <input id="slGlu" type="range" min="70" max="340" step="5" value="95" />
+            <div class="kv" style="color:var(--muted); font-size:11px;"><span>Bình thường</span><span>Ngưỡng 180</span><span>Cao</span></div>
+          </div>
+
+          <div class="ctrl-sep" style="font-size:12px;">
+            <div class="kv"><label for="slSpeed">Tốc độ dòng chảy</label><span id="lblSpeed" class="mono">1.0×</span></div>
+            <input id="slSpeed" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+          </div>
+
+          <div class="ctrl-sep row">
+            <button id="btnToggleValve" class="btn" style="flex:1; font-weight:600;">🔵 Xoay van xanh</button>
+            <button id="btnResetAll" class="btn sec">↺ Đặt lại</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SCENARIOS = {
+        normal:   { pressure: 95,  adh: 55, glucose: 95,  valve: 1.0 },
+        drink:    { pressure: 98,  adh: 8,  glucose: 90,  valve: 1.0 },
+        thirsty:  { pressure: 86,  adh: 92, glucose: 95,  valve: 1.0 },
+        diabetes: { pressure: 102, adh: 62, glucose: 300, valve: 1.0 }
+      };
+
+      const state = {
+        ...SCENARIOS.normal,
+        running: true, speed: 1.0, viewMode: '2d', tourStep: 0,
+        showLabels: true, showParticles: true, selectedPart: null, hoverPart: null,
+        bottleLevel: 0.30, syringePos: 0.20, syringeAnim: 'idle', valveAngle: 0
+      };
+
+      const PART_INFO = {
+        afferent:   { title: 'Động mạch đến (Tiểu động mạch đến)', badge: 'Đầu vào máu', body: 'Đưa máu động mạch màu đỏ tươi chứa nước, chất dinh dưỡng (Glucose, Na⁺) và chất thải (Urea, Creatinine) từ động mạch thận vào Cầu thận với áp suất cao.' },
+        efferent:   { title: 'Động mạch đi (Tiểu động mạch đi)', badge: 'Đầu ra máu đã lọc', body: 'Đường kính nhỏ hơn Động mạch đến giúp duy trì áp suất lọc cao trong Cầu thận. Mang hồng cầu và protein huyết tương (không lọt qua màng lọc) đi tiếp xuống hệ mao mạch quanh ống.' },
+        bowman:     { title: 'Nang Bowman (Bao Bowman)', badge: 'Khoang hứng dịch lọc đầu', body: 'Trên mô hình STEM được làm từ phần đầu chai nhựa trong suốt ôm trọn Cầu thận. Khoang này hứng toàn bộ nước tiểu đầu (dịch lọc cầu thận) rồi dẫn qua nắp xanh xuống Ống lượn gần.' },
+        glomerulus: { title: 'Cầu thận (Cuộn mao mạch lọc máu)', badge: 'Bước 1 — Siêu lọc cầu thận', body: 'Mạng lưới mao mạch dày đặc (cuộn đỏ trong chai Nang Bowman). Dưới áp suất máu (MAP), nước và phân tử nhỏ thấm qua màng lọc 3 lớp ra khoang Bowman, còn hồng cầu và protein được giữ lại trong máu.' },
+        pct:        { title: 'Ống lượn gần (PCT)', badge: 'Bước 2 — Tái hấp thu mạnh (~65%)', body: 'Nối từ nắp chai xanh của Nang Bowman. Đây là nơi tái hấp thu mạnh nhất: 100% Glucose (khi đường huyết < 180 mg/dL), khoảng 65% nước và muối khoáng Na⁺/Cl⁻ quay trở lại ống mạch máu màu đỏ chạy song song.' },
+        valve:      { title: 'Van khóa xanh (Điều tiết lưu lượng Quai Henle)', badge: 'Bộ phận tương tác trên mô hình STEM', body: 'Van 3 ngả màu xanh cho phép học sinh trực tiếp đóng/mở để quan sát sự thay đổi tốc độ dòng dịch đi xuống Quai Henle và lượng nước tiểu thu được trong chai. Hãy nhấn trực tiếp vào van để xoay!' },
+        loop:       { title: 'Quai Henle (Ống chữ U cô đặc dịch lọc)', badge: 'Bước 2 — Cơ chế nhân ngược dòng', body: 'Nhánh xuống cho nước thấm ra ngoài khiến dịch lọc chuyển vàng đậm dần về phía đáy chữ U. Nhánh lên không thấm nước nhưng bơm muối Na⁺/Cl⁻ ra vùng tủy quanh ống mạch máu đỏ để duy trì môi trường ưu trương.' },
+        dct:        { title: 'Ống lượn xa (DCT)', badge: 'Bước 3 — Điều chỉnh điện giải & Bài tiết', body: 'Nối từ đỉnh nhánh lên Quai Henle vòng sang Ống góp. Tại đây ống thận tiếp tục tái hấp thu tinh chỉnh Na⁺ và nhận thêm chất thải bài tiết chủ động (H⁺, K⁺, thuốc) từ mao mạch máu (mô phỏng bởi ống tiêm đỏ).' },
+        syringe:    { title: 'Ống tiêm đỏ (Mô phỏng Bài tiết ống thận)', badge: 'Bộ phận tương tác — Nhấn để bơm!', body: 'Trong mô hình STEM, xi-lanh đỏ gắn vào Ống lượn xa và Ống góp mô phỏng quá trình bài tiết chủ động các ion thừa (H⁺, K⁺) và chất độc từ máu vào dịch lọc. Nhấn trực tiếp vào ống tiêm để đẩy pít-tông bơm chất bài tiết!' },
+        cd:         { title: 'Ống góp (Trụ trong suốt có nắp vàng)', badge: 'Bước 4 — Cô đặc cuối cùng theo ADH', body: 'Thu nước tiểu từ nhiều nephron. Khi cơ thể thiếu nước, hormone ADH tăng cao mở các lỗ thấm nước (Aquaporin-2) dọc thành Ống góp để hút nước trở lại cơ thể, tạo nước tiểu đậm đặc hơn.' },
+        bottle:     { title: 'Bình Dịch lọc / NƯỚC TIỂU chính thức', badge: 'Đầu ra sản phẩm cuối', body: 'Chai nhựa thu nước tiểu chính thức nhỏ giọt từ nắp vàng của Ống góp. Màu sắc (vàng nhạt đến vàng sẫm) và tốc độ đầy chai phản ánh trực tiếp lượng nước uống, huyết áp và nồng độ ADH!' }
+      };
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      function computeModel() {
+        const gfr = clamp((state.pressure - 48) * 2.66, 0, 185);
+        const adhF = state.adh / 100, valveF = state.valve;
+        const gluSpill = Math.max(0, state.glucose - 180);
+        const osm = Math.round(clamp(90 + 1080 * Math.pow(adhF, 1.15) + gluSpill * 0.7, 85, 1190));
+        const urineLDay = clamp((gfr / 125) * (0.45 + 11.5 * Math.pow(1 - adhF, 2.3) + (gluSpill / 140) * 2.4) * (0.12 + 0.88 * valveF), 0.05, 16.0);
+        return { gfr, osm, urineLDay, gluSpill, valveF };
+      }
+      let model = computeModel();
+
+      const W = 1120, H = 670;
+      function buildSpline3D(ctrlPts, samplesPerSeg = 14) {
+        const dense = [], n = ctrlPts.length;
+        for (let i = 0; i < n - 1; i++) {
+          const p0 = ctrlPts[Math.max(0, i - 1)], p1 = ctrlPts[i], p2 = ctrlPts[i + 1], p3 = ctrlPts[Math.min(n - 1, i + 2)];
+          for (let s = 0; s < samplesPerSeg; s++) {
+            const t = s / samplesPerSeg, t2 = t * t, t3 = t2 * t;
+            const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+            const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+            const z = 0.5 * ((2 * p1[2]) + (-p0[2] + p2[2]) * t + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * t2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * t3);
+            dense.push([x, y, z]);
+          }
+        }
+        dense.push(ctrlPts[n - 1]);
+        const cumLen = [0];
+        for (let i = 1; i < dense.length; i++) cumLen.push(cumLen[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1], dense[i][2] - dense[i - 1][2]));
+        return { pts: dense, cumLen, totalLen: cumLen[cumLen.length - 1] || 1 };
+      }
+
+      function sampleSpline3D(sp, u) {
+        const target = clamp(u, 0, 1) * sp.totalLen, { pts, cumLen } = sp;
+        let lo = 0, hi = cumLen.length - 1;
+        while (lo < hi - 1) { const m = (lo + hi) >> 1; if (cumLen[m] <= target) lo = m; else hi = m; }
+        const f = (target - cumLen[lo]) / ((cumLen[hi] - cumLen[lo]) || 1);
+        return {
+          x: pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f,
+          y: pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f,
+          z: pts[lo][2] + (pts[hi][2] - pts[lo][2]) * f
+        };
+      }
+
+      function findClosestU(sp, tx, ty) {
+        let bestI = 0, bestD = Infinity;
+        for (let i = 0; i < sp.pts.length; i++) {
+          const d = Math.hypot(sp.pts[i][0] - tx, sp.pts[i][1] - ty);
+          if (d < bestD) { bestD = d; bestI = i; }
+        }
+        return sp.cumLen[bestI] / sp.totalLen;
+      }
+
+      const TUBES = {
+        afferent: buildSpline3D([[170, 150, 36], [238, 158, 42], [298, 174, 48], [344, 184, 52]], 10),
+        glomKnot: buildSpline3D([
+          [344, 184, 52], [374, 150, 72], [412, 168, 66], [404, 214, 42],
+          [364, 224, 34], [336, 198, 62], [362, 166, 76], [398, 184, 70],
+          [388, 218, 52], [350, 210, 44], [326, 200, 48]
+        ], 8),
+        glomBlueRing: buildSpline3D([[332, 170, 62], [372, 138, 78], [418, 166, 72], [414, 218, 56], [368, 238, 48], [326, 212, 58], [332, 170, 62]], 10),
+        efferentLeft: buildSpline3D([[326, 200, 48], [286, 206, 44], [228, 220, 38], [168, 240, 32]], 10),
+        peritubularRed: buildSpline3D([
+          [462, 206, 48], [516, 216, 42], [538, 250, 32], [504, 286, 26],
+          [454, 294, 22], [442, 324, 20], [496, 336, 18], [546, 356, 20],
+          [592, 366, 24], [608, 304, 28], [622, 236, 28], [662, 214, 26],
+          [712, 254, 22], [748, 294, 24]
+        ], 10),
+        filtrate: buildSpline3D([
+          [372, 288, 36], [378, 330, 26], [416, 350, 22], [452, 328, 22], [490, 334, 24],
+          [502, 368, 28], [502, 430, 22], [502, 520, 20], [510, 568, 20], [546, 588, 20],
+          [580, 568, 20], [588, 515, 22], [588, 430, 22], [590, 365, 26],
+          [606, 284, 30], [626, 218, 34], [668, 218, 34], [704, 258, 32], [744, 284, 34]
+        ], 12),
+        syringeLine: buildSpline3D([[654, 356, 24], [678, 346, 24], [712, 356, 26], [744, 362, 30]], 8),
+        collectingDuct: buildSpline3D([[758, 208, 36], [758, 340, 36], [758, 466, 36]], 10)
+      };
+
+      const UF = {
+        valve: findClosestU(TUBES.filtrate, 502, 368),
+        loopBottom: findClosestU(TUBES.filtrate, 546, 588),
+        ascTop: findClosestU(TUBES.filtrate, 590, 365),
+        dctPeak: findClosestU(TUBES.filtrate, 648, 218)
+      };
+
+      const HOTSPOTS = [
+        { id: 'valve',      x: 502, y: 368, z: 32, r: 28, tip: 'Nhấn để xoay Van xanh (Quai Henle)' },
+        { id: 'syringe',    x: 654, y: 454, z: 26, r: 44, tip: 'Nhấn để bơm Ống tiêm đỏ (Bài tiết)' },
+        { id: 'afferent',   x: 228, y: 158, z: 40, r: 36, tip: 'Động mạch đến (Máu vào)' },
+        { id: 'efferent',   x: 225, y: 222, z: 38, r: 36, tip: 'Động mạch đi (Máu ra)' },
+        { id: 'glomerulus', x: 374, y: 186, z: 62, r: 42, tip: 'Cầu thận (Cuộn mao mạch lọc)' },
+        { id: 'bowman',     x: 374, y: 196, z: 50, r: 84, tip: 'Nang Bowman (Khoang chứa nước tiểu đầu)' },
+        { id: 'pct',        x: 425, y: 338, z: 22, r: 46, tip: 'Ống lượn gần (Tái hấp thu ~65%)' },
+        { id: 'loop',       x: 546, y: 505, z: 20, r: 72, tip: 'Quai Henle (Ống chữ U cô đặc)' },
+        { id: 'dct',        x: 656, y: 226, z: 32, r: 48, tip: 'Ống lượn xa (Tinh chỉnh & Bài tiết)' },
+        { id: 'cd',         x: 758, y: 335, z: 36, r: 42, tip: 'Ống góp (Cô đặc theo ADH)' },
+        { id: 'bottle',     x: 758, y: 565, z: 38, r: 54, tip: 'Chai Dịch lọc / NƯỚC TIỂU chính thức' }
+      ];
+
+      const CAM_PRESETS = {
+        iso:    { yaw: -0.26, pitch: 0.44, zoom: 1.06, panX: 0,    panY: 10 },
+        bowman: { yaw: -0.18, pitch: 0.34, zoom: 1.72, panX: -185, panY: -120 },
+        loop:   { yaw:  0.22, pitch: 0.36, zoom: 1.56, panX: 65,   panY: 100 },
+        top:    { yaw:  0.00, pitch: 0.04, zoom: 1.00, panX: 0,    panY: 0 }
+      };
+      const cam = { yaw: 0, pitch: 0, zoom: 1, panX: 0, panY: 0, tYaw: 0, tPitch: 0, tZoom: 1, tPanX: 0, tPanY: 0, autoOrbit: false, dragging: false, dragDist: 0, lastX: 0, lastY: 0 };
+
+      function proj(x, y, z = 0) {
+        if (state.viewMode === '2d') return { sx: x, sy: y, scale: 1, depth: 1000 - z };
+        const cx = 560, cy = 335, px = (x - cx) - cam.panX, py = (y - cy) - cam.panY, pz = z;
+        const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+        const x1 = px * cyaw + pz * syaw, z1 = -px * syaw + pz * cyaw;
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const y2 = py * cp - z1 * sp, z2 = py * sp + z1 * cp;
+        const depth = (1050 / cam.zoom) - z2;
+        if (depth < 120) return null;
+        const scale = 1020 / depth;
+        return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale, depth };
+      }
+
+      const P_STYLE = {
+        rbc:     { col: '#dc2626', rim: '#7f1d1d', r: 4.8 },
+        water:   { col: '#38bdf8', rim: '#0369a1', r: 3.0 },
+        glucose: { col: '#facc15', rim: '#a16207', r: 3.8 },
+        sodium:  { col: '#fb923c', rim: '#c2410c', r: 3.2 },
+        waste:   { col: '#10b981', rim: '#065f46', r: 3.9 }
+      };
+
+      const particles = [], drips = [];
+      let spawnBloodAcc = 0, dripAcc = 0;
+
+      function spawnParticle(mode, u = 0, forcedType = null) {
+        if (particles.length > 260) return;
+        let type = forcedType;
+        if (!type) {
+          const r = Math.random(), gluP = 0.08 + clamp((state.glucose - 70) / 270, 0, 1) * 0.16;
+          if (r < 0.24) type = 'rbc'; else if (r < 0.60) type = 'water'; else if (r < 0.60 + gluP) type = 'glucose'; else if (r < 0.88) type = 'sodium'; else type = 'waste';
+        }
+        particles.push({ type, mode, u, off: (Math.random() - 0.5) * 6, reabDone: false, cdChecked: false });
+      }
+
+      function seedAll() {
+        particles.length = 0; drips.length = 0;
+        for (let i = 0; i < 24; i++) spawnParticle('afferent', Math.random());
+        for (let i = 0; i < 32; i++) spawnParticle('glomKnot', Math.random());
+        for (let i = 0; i < 16; i++) spawnParticle('efferentLeft', Math.random(), 'rbc');
+        for (let i = 0; i < 34; i++) spawnParticle('peritubularRed', Math.random(), Math.random() < 0.6 ? 'rbc' : 'water');
+        for (let i = 0; i < 62; i++) {
+          const r = Math.random(), tp = r < 0.52 ? 'water' : (r < 0.78 ? 'sodium' : (r < 0.88 ? 'glucose' : 'waste'));
+          let u = Math.random();
+          if (tp === 'glucose' && model.gluSpill < 5) u = Math.random() * UF.valve * 0.8;
+          spawnParticle('filtrate', u, tp);
+        }
+        for (let i = 0; i < 20; i++) spawnParticle('collectingDuct', Math.random(), Math.random() < 0.65 ? 'water' : 'waste');
+      }
+
+      function triggerSyringeInjection() {
+        if (state.syringeAnim === 'pushing') return;
+        state.syringeAnim = 'pushing';
+        for (let i = 0; i < 10; i++) spawnParticle('syringeLine', i * 0.08, 'waste');
+        showPartInfo('syringe');
+      }
+
+      function updateSim(dt) {
+        const effDt = dt * state.speed, pressF = clamp(state.pressure / 95, 0.4, 1.7), gfrF = clamp(model.gfr / 125, 0.05, 1.6), valveF = state.valve;
+        const targetVA = valveF === 1 ? 0 : (valveF === 0.5 ? 0.65 : Math.PI / 2);
+        state.valveAngle += (targetVA - state.valveAngle) * (1 - Math.exp(-12 * dt));
+
+        if (state.syringeAnim === 'pushing') {
+          state.syringePos += dt * 1.45;
+          if (state.syringePos >= 0.96) { state.syringePos = 0.96; state.syringeAnim = 'refilling'; }
+        } else if (state.syringeAnim === 'refilling') {
+          state.syringePos -= dt * 0.45;
+          if (state.syringePos <= 0.18) { state.syringePos = 0.18; state.syringeAnim = 'idle'; }
+        }
+
+        spawnBloodAcc += effDt * 28 * pressF;
+        while (spawnBloodAcc >= 1) { spawnBloodAcc -= 1; spawnParticle('afferent', 0); }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          if (p.mode === 'afferent') { p.u += effDt * 0.55 * pressF; if (p.u >= 1) { p.mode = 'glomKnot'; p.u = 0; } }
+          else if (p.mode === 'glomKnot') {
+            p.u += effDt * 0.34 * pressF;
+            if (!p.reabDone && p.u > 0.35 && p.u < 0.72) {
+              p.reabDone = true;
+              if (p.type !== 'rbc' && Math.random() < clamp(0.66 * gfrF, 0.08, 0.9)) { p.mode = 'filtrate'; p.u = 0.01; p.reabDone = false; continue; }
+            }
+            if (p.u >= 1) { p.mode = Math.random() < 0.45 ? 'efferentLeft' : 'peritubularRed'; p.u = 0; }
+          } else if (p.mode === 'efferentLeft') { p.u += effDt * 0.52 * pressF; if (p.u >= 1) particles.splice(i, 1); }
+          else if (p.mode === 'peritubularRed') { p.u += effDt * 0.14 * pressF; if (p.u >= 1) particles.splice(i, 1); }
+          else if (p.mode === 'syringeLine') { p.u += effDt * 0.95; if (p.u >= 1) { p.mode = 'collectingDuct'; p.u = 0.56; } }
+          else if (p.mode === 'filtrate') {
+            const nearValve = p.u > UF.valve - 0.03 && p.u < UF.valve + 0.02;
+            p.u += effDt * ((nearValve && valveF === 0) ? 0 : (0.045 + 0.095 * gfrF * (0.2 + 0.8 * valveF)));
+            if (!p.reabDone && p.u > 0.08 && p.u < UF.valve - 0.03 && Math.random() < effDt * 2.4) {
+              p.reabDone = true;
+              const prob = p.type === 'glucose' ? (model.gluSpill > 2 ? 0.42 : 0.98) : (p.type === 'water' || p.type === 'sodium' ? 0.48 : 0.05);
+              if (Math.random() < prob) { p.mode = 'peritubularRed'; p.u = 0.35 + Math.random() * 0.15; continue; }
+            }
+            if (p.u >= 1) { p.mode = 'collectingDuct'; p.u = 0.28; }
+          } else if (p.mode === 'collectingDuct') {
+            p.u += effDt * (0.14 + 0.22 * clamp(model.urineLDay / 4, 0.15, 2.0)) * (valveF === 0 ? 0.15 : 1);
+            if (!p.cdChecked && p.type === 'water' && p.u > 0.45 && p.u < 0.85) {
+              p.cdChecked = true;
+              if (Math.random() < (state.adh / 100) * 0.72) { particles.splice(i, 1); continue; }
+            }
+            if (p.u >= 1) particles.splice(i, 1);
+          }
+        }
+
+        dripAcc += effDt * clamp(model.urineLDay * 0.95, 0.15, 6.5) * (valveF === 0 ? 0.05 : 1);
+        while (dripAcc >= 1) { dripAcc -= 1; drips.push({ y: 492, vy: 55 }); }
+        const liquidTopY = 626 - state.bottleLevel * 102;
+        for (let i = drips.length - 1; i >= 0; i--) {
+          drips[i].vy += 260 * effDt; drips[i].y += drips[i].vy * effDt;
+          if (drips[i].y >= liquidTopY) { drips.splice(i, 1); state.bottleLevel = clamp(state.bottleLevel + 0.008, 0.08, 0.90); }
+        }
+      }
+
+      const canvas = document.getElementById('stemCanvas');
+      const ctx = canvas.getContext('2d');
+      let animTime = 0;
+
+      const getUrineColor = (osm) => {
+        const t = clamp((osm - 85) / 1100, 0, 1);
+        return `rgb(${Math.round(252 - 54 * t)},${Math.round(244 - 110 * t)},${Math.round(165 - 150 * t)})`;
+      };
+      const getUrineRGBA = (osm, a) => {
+        const t = clamp((osm - 85) / 1100, 0, 1);
+        return `rgba(${Math.round(252 - 54 * t)},${Math.round(244 - 110 * t)},${Math.round(165 - 150 * t)},${a})`;
+      };
+
+      function drawPoly3D(pts3, fill, stroke, lw = 1.5) {
+        const pr = pts3.map(p => proj(p[0], p[1], p[2])).filter(Boolean);
+        if (pr.length < 3) return;
+        ctx.beginPath(); ctx.moveTo(pr[0].sx, pr[0].sy);
+        for (let i = 1; i < pr.length; i++) ctx.lineTo(pr[i].sx, pr[i].sy);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      }
+
+      function drawPlasticTube(spline, radius, liquidColor, rimColor = 'rgba(255,255,255,0.68)', u0 = 0, u1 = 1, liquidFillRatio = 0.72) {
+        const pts = spline.pts, total = spline.totalLen, screenPts = [], shadowPts = [];
+        for (let i = 0; i < pts.length; i++) {
+          const u = spline.cumLen[i] / total;
+          if (u < u0 - 0.01 || u > u1 + 0.01) continue;
+          const p = proj(pts[i][0], pts[i][1], pts[i][2]), ps = proj(pts[i][0] + 5, pts[i][1] + 9, 1);
+          if (p) screenPts.push(p); if (ps) shadowPts.push(ps);
+        }
+        if (screenPts.length < 2) return;
+        const pxR = radius * screenPts[Math.floor(screenPts.length / 2)].scale;
+
+        if (shadowPts.length >= 2) {
+          ctx.save(); ctx.beginPath(); ctx.moveTo(shadowPts[0].sx, shadowPts[0].sy);
+          for (let i = 1; i < shadowPts.length; i++) ctx.lineTo(shadowPts[i].sx, shadowPts[i].sy);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = pxR * 2.1; ctx.strokeStyle = 'rgba(42, 26, 12, 0.22)'; ctx.stroke(); ctx.restore();
+        }
+        ctx.save(); ctx.beginPath(); ctx.moveTo(screenPts[0].sx, screenPts[0].sy);
+        for (let i = 1; i < screenPts.length; i++) ctx.lineTo(screenPts[i].sx, screenPts[i].sy);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = pxR * 2.15; ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.stroke();
+        ctx.lineWidth = pxR * 1.9; ctx.strokeStyle = 'rgba(241, 245, 249, 0.52)'; ctx.stroke();
+        ctx.lineWidth = pxR * 2 * liquidFillRatio; ctx.strokeStyle = liquidColor; ctx.stroke();
+        ctx.beginPath();
+        const off = -pxR * 0.36;
+        ctx.moveTo(screenPts[0].sx + off, screenPts[0].sy + off);
+        for (let i = 1; i < screenPts.length; i++) ctx.lineTo(screenPts[i].sx + off, screenPts[i].sy + off);
+        ctx.lineWidth = Math.max(1.2, pxR * 0.34); ctx.strokeStyle = rimColor; ctx.stroke(); ctx.restore();
+      }
+
+      function drawPhotoLabel(text, labelX, labelY, targetX, targetY, targetZ, isActive = false) {
+        const pt = proj(targetX, targetY, targetZ);
+        if (!pt) return;
+        const pl = state.viewMode === '2d' ? { sx: labelX, sy: labelY } : (proj(labelX, labelY, targetZ + 22) || { sx: labelX, sy: labelY });
+        ctx.save();
+        ctx.strokeStyle = isActive ? '#2563eb' : '#111827'; ctx.lineWidth = isActive ? 2.4 : 1.7;
+        ctx.beginPath(); ctx.moveTo(pl.sx, pl.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+        ctx.fillStyle = isActive ? '#2563eb' : '#111827'; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, isActive ? 4.2 : 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 14px system-ui, -apple-system, sans-serif';
+        const bw = ctx.measureText(text).width + 22, bh = 30;
+        ctx.fillStyle = isActive ? '#eff6ff' : 'rgba(255, 255, 255, 0.96)';
+        ctx.strokeStyle = isActive ? '#2563eb' : 'rgba(15, 23, 42, 0.28)'; ctx.lineWidth = isActive ? 2.2 : 1.2;
+        ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+        ctx.beginPath(); ctx.roundRect(pl.sx - bw / 2, pl.sy - bh / 2, bw, bh, 7); ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.stroke();
+        ctx.fillStyle = isActive ? '#1d4ed8' : '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, pl.sx, pl.sy + 0.5); ctx.restore();
+      }
+
+      function renderScene() {
+        const dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        ctx.save(); ctx.scale(tw / W, th / H); ctx.clearRect(0, 0, W, H);
+
+        const isLight = document.documentElement.getAttribute('data-theme') !== 'dark';
+        const deskGrad = ctx.createLinearGradient(0, 0, W, H);
+        if (isLight) { deskGrad.addColorStop(0, '#eef2f6'); deskGrad.addColorStop(1, '#dce3ec'); }
+        else { deskGrad.addColorStop(0, '#1e293b'); deskGrad.addColorStop(1, '#0f172a'); }
+        ctx.fillStyle = deskGrad; ctx.fillRect(0, 0, W, H);
+
+        const bx0 = 265, bx1 = 870, by0 = 112, by1 = 648;
+        drawPoly3D([[bx0 + 14, by0 + 18, -14], [bx1 + 14, by0 + 18, -14], [bx1 + 14, by1 + 18, -14], [bx0 + 14, by1 + 18, -14]], 'rgba(0,0,0,0.28)', null);
+        if (state.viewMode === '3d') {
+          drawPoly3D([[bx0, by1, 0], [bx1, by1, 0], [bx1, by1, -14], [bx0, by1, -14]], '#8c6943', '#6b4d2e', 1);
+          drawPoly3D([[bx1, by0, 0], [bx1, by1, 0], [bx1, by1, -14], [bx1, by0, -14]], '#7a5937', '#5c4125', 1);
+          drawPoly3D([[bx0, by0, 0], [bx0, by1, 0], [bx0, by1, -14], [bx0, by0, -14]], '#9b764e', '#6b4d2e', 1);
+        }
+        drawPoly3D([[bx0, by0, 0], [bx1, by0, 0], [bx1, by1, 0], [bx0, by1, 0]], '#c9a67e', '#9c7850', 2);
+
+        ctx.save(); ctx.strokeStyle = 'rgba(110, 72, 35, 0.13)'; ctx.lineWidth = 1.5;
+        for (let fx = bx0 + 12; fx < bx1; fx += 14) {
+          const pA = proj(fx, by0 + 2, 0.5), pB = proj(fx, by1 - 2, 0.5);
+          if (pA && pB) { ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke(); }
+        }
+        ctx.restore();
+
+        drawPoly3D([[284, 518, 2], [456, 518, 2], [456, 628, 2], [284, 628, 2]], 'rgba(255,255,255,0.95)', '#94a3b8', 1.4);
+        const pTitle = proj(370, 573, 3);
+        if (pTitle) {
+          ctx.save(); ctx.translate(pTitle.sx, pTitle.sy); ctx.scale(pTitle.scale, pTitle.scale); ctx.textAlign = 'center';
+          ctx.fillStyle = '#334155'; ctx.font = '700 9.5px system-ui, sans-serif'; ctx.fillText('CHỦ ĐỀ 8: THẬN - NHÀ MÁY LỌC MÁU', 0, -34);
+          ctx.fillStyle = '#0f172a'; ctx.font = '800 13.5px system-ui, sans-serif'; ctx.fillText('MÔ HÌNH ĐỘNG', 0, -11); ctx.fillText('NEPHRON CỦA THẬN', 0, 8);
+          ctx.fillStyle = '#475569'; ctx.font = '600 9.5px system-ui, sans-serif'; ctx.fillText('Mô hình STEM Sinh học trực quan', 0, 32);
+          ctx.restore();
+        }
+
+        const dimExcept = (parts) => {
+          if (state.tourStep === 0) return 1;
+          const m = { 1: ['afferent', 'efferent', 'bowman', 'glomerulus'], 2: ['pct', 'valve', 'loop'], 3: ['dct', 'syringe'], 4: ['cd', 'bottle'] };
+          return parts.some(p => m[state.tourStep].includes(p)) ? 1 : 0.35;
+        };
+
+        ctx.save(); ctx.globalAlpha = dimExcept(['pct', 'loop', 'dct', 'glomerulus']);
+        drawPlasticTube(TUBES.peritubularRed, 7.2, 'rgba(220, 38, 38, 0.72)'); ctx.restore();
+
+        ctx.save(); ctx.globalAlpha = dimExcept(['pct', 'valve']);
+        drawPlasticTube(TUBES.filtrate, 8.8, 'rgba(253, 240, 150, 0.56)', 'rgba(255,255,255,0.75)', 0, UF.valve); ctx.restore();
+        ctx.save(); ctx.globalAlpha = dimExcept(['loop']);
+        drawPlasticTube(TUBES.filtrate, 9.2, getUrineRGBA(Math.min(1150, model.osm + 240), 0.86), 'rgba(255,255,255,0.75)', UF.valve, UF.ascTop); ctx.restore();
+        ctx.save(); ctx.globalAlpha = dimExcept(['dct']);
+        drawPlasticTube(TUBES.filtrate, 8.6, 'rgba(254, 240, 138, 0.62)', 'rgba(255,255,255,0.75)', UF.ascTop, 1.0); ctx.restore();
+
+        const pSleeve = proj(590, 365, 28);
+        if (pSleeve) {
+          ctx.save(); ctx.globalAlpha = dimExcept(['loop', 'dct']);
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.4;
+          const sw = 20 * pSleeve.scale, sh = 24 * pSleeve.scale;
+          ctx.beginPath(); ctx.roundRect(pSleeve.sx - sw / 2, pSleeve.sy - sh / 2, sw, sh, 4); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+
+        ctx.save(); ctx.globalAlpha = dimExcept(['syringe', 'dct', 'cd']);
+        drawPlasticTube(TUBES.syringeLine, 4.8, state.syringeAnim === 'pushing' ? 'rgba(239, 68, 68, 0.88)' : 'rgba(248, 113, 113, 0.45)'); ctx.restore();
+        ctx.save(); ctx.globalAlpha = dimExcept(['afferent', 'glomerulus', 'bowman']);
+        drawPlasticTube(TUBES.afferent, 8.6, 'rgba(239, 68, 68, 0.85)'); ctx.restore();
+        ctx.save(); ctx.globalAlpha = dimExcept(['efferent', 'glomerulus', 'bowman']);
+        drawPlasticTube(TUBES.efferentLeft, 7.2, 'rgba(220, 38, 38, 0.82)'); ctx.restore();
+
+        // Nang Bowman + Glomerulus
+        ctx.save(); ctx.globalAlpha = dimExcept(['bowman', 'glomerulus', 'afferent', 'efferent']);
+        const pBow = proj(374, 196, 52);
+        if (pBow) {
+          const rx = 88 * pBow.scale, ry = 76 * pBow.scale;
+          const pBowSh = proj(382, 212, 2);
+          if (pBowSh) { ctx.fillStyle = 'rgba(42, 26, 12, 0.24)'; ctx.beginPath(); ctx.ellipse(pBowSh.sx, pBowSh.sy, rx * 0.96, ry * 0.92, 0.15, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.46)'; ctx.strokeStyle = 'rgba(100, 116, 139, 0.65)'; ctx.lineWidth = 2.4 * pBow.scale;
+          ctx.beginPath(); ctx.ellipse(pBow.sx, pBow.sy, rx, ry, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.beginPath(); ctx.ellipse(pBow.sx, pBow.sy, rx - 3, ry - 3, 0.12, 0, Math.PI * 2); ctx.clip();
+          ctx.fillStyle = 'rgba(253, 242, 170, 0.45)'; ctx.fillRect(pBow.sx - rx, pBow.sy + ry * 0.32 + Math.sin(animTime * 2.5) * 2.5, rx * 2, ry); ctx.restore();
+        }
+        const pGlom = proj(374, 186, 60);
+        if (pGlom) {
+          const gr = 44 * pGlom.scale * (1 + 0.025 * Math.sin(animTime * 5.2 * clamp(state.pressure / 95, 0.6, 1.5)));
+          const sg = ctx.createRadialGradient(pGlom.sx - gr * 0.25, pGlom.sy - gr * 0.25, gr * 0.1, pGlom.sx, pGlom.sy, gr);
+          sg.addColorStop(0, '#fb7185'); sg.addColorStop(0.55, '#e11d48'); sg.addColorStop(1, '#9f1239');
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(pGlom.sx, pGlom.sy, gr, 0, Math.PI * 2); ctx.fill();
+        }
+        drawPlasticTube(TUBES.glomKnot, 7.6, 'rgba(244, 63, 94, 0.90)', 'rgba(255,220,225,0.65)');
+        drawPlasticTube(TUBES.glomBlueRing, 5.2, 'rgba(37, 99, 235, 0.88)', 'rgba(219,234,254,0.80)');
+        if (pBow) {
+          const rx = 88 * pBow.scale, ry = 76 * pBow.scale;
+          const gg = ctx.createRadialGradient(pBow.sx - rx * 0.35, pBow.sy - ry * 0.38, rx * 0.05, pBow.sx, pBow.sy, rx);
+          gg.addColorStop(0, 'rgba(255,255,255,0.56)'); gg.addColorStop(0.45, 'rgba(255,255,255,0.10)'); gg.addColorStop(1, 'rgba(255,255,255,0.24)');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(pBow.sx, pBow.sy, rx, ry, 0.12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 1.6 * pBow.scale; ctx.stroke();
+        }
+        const pBlueCap = proj(372, 274, 42);
+        if (pBlueCap) {
+          const cw = 36 * pBlueCap.scale, ch = 22 * pBlueCap.scale;
+          ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(pBlueCap.sx - cw / 2, pBlueCap.sy - ch / 2, cw, ch, 5); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
+          for (let dx = -cw * 0.32; dx <= cw * 0.33; dx += cw * 0.16) { ctx.beginPath(); ctx.moveTo(pBlueCap.sx + dx, pBlueCap.sy - ch * 0.42); ctx.lineTo(pBlueCap.sx + dx, pBlueCap.sy + ch * 0.42); ctx.stroke(); }
+        }
+        const pRedCap = proj(462, 206, 48);
+        if (pRedCap) {
+          const cw = 22 * pRedCap.scale, ch = 36 * pRedCap.scale;
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(pRedCap.sx - cw / 2, pRedCap.sy - ch / 2, cw, ch, 5); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
+          for (let dy = -ch * 0.32; dy <= ch * 0.33; dy += ch * 0.16) { ctx.beginPath(); ctx.moveTo(pRedCap.sx - cw * 0.42, pRedCap.sy + dy); ctx.lineTo(pRedCap.sx + cw * 0.42, pRedCap.sy + dy); ctx.stroke(); }
+        }
+        ctx.restore();
+
+        // Blue Stopcock Valve
+        ctx.save(); ctx.globalAlpha = dimExcept(['valve', 'loop', 'pct']);
+        const pVal = proj(502, 368, 34);
+        if (pVal) {
+          const s = pVal.scale;
+          ctx.save(); ctx.translate(pVal.sx, pVal.sy);
+          ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(-10 * s, -14 * s, 20 * s, 28 * s, 4); ctx.fill(); ctx.stroke();
+          ctx.rotate(state.valveAngle);
+          ctx.fillStyle = state.valve === 0 ? '#ef4444' : '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(-24 * s, -6 * s, 48 * s, 12 * s, 5); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 8 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(-2 * s, -2 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Red Syringe
+        ctx.save(); ctx.globalAlpha = dimExcept(['syringe', 'dct', 'cd']);
+        const pSyrTop = proj(654, 368, 28), pSyrBot = proj(654, 494, 28);
+        if (pSyrTop && pSyrBot) {
+          const sc = (pSyrTop.scale + pSyrBot.scale) * 0.5, bw = 24 * sc;
+          const bh = Math.hypot(pSyrBot.sx - pSyrTop.sx, pSyrBot.sy - pSyrTop.sy);
+          const ang = Math.atan2(pSyrBot.sy - pSyrTop.sy, pSyrBot.sx - pSyrTop.sx) - Math.PI / 2;
+          ctx.save(); ctx.translate(pSyrTop.sx, pSyrTop.sy); ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(42, 26, 12, 0.20)'; ctx.beginPath(); ctx.roundRect(-bw / 2 + 5, 6, bw, bh + 34 * sc, 5); ctx.fill();
+          ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(-5 * sc, -13 * sc, 10 * sc, 14 * sc, 2); ctx.fill(); ctx.stroke();
+          const fillH = Math.max(4, bh * (1 - state.syringePos * 0.82));
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.82)'; ctx.fillRect(-bw * 0.42, 2, bw * 0.84, fillH);
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(-bw * 0.44, fillH, bw * 0.88, 9 * sc);
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+          ctx.fillRect(-4 * sc, fillH + 9 * sc, 8 * sc, bh - fillH + 34 * sc); ctx.strokeRect(-4 * sc, fillH + 9 * sc, 8 * sc, bh - fillH + 34 * sc);
+          ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.roundRect(-14 * sc, bh + 40 * sc, 28 * sc, 8 * sc, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.24)'; ctx.strokeStyle = 'rgba(71,85,105,0.72)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, 0, bw, bh, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(-bw * 0.85, bh - 3 * sc, bw * 1.7, 6 * sc, 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.lineWidth = 1;
+          for (let g = 14; g < bh - 8; g += 12) { ctx.beginPath(); ctx.moveTo(-bw * 0.45, g); ctx.lineTo(-bw * 0.12, g); ctx.stroke(); }
+          ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.fillRect(bw * 0.14, 4, 3.5 * sc, bh - 8);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Collecting Duct + Yellow Cap
+        ctx.save(); ctx.globalAlpha = dimExcept(['cd', 'bottle']);
+        drawPlasticTube(TUBES.collectingDuct, 17.5, getUrineRGBA(model.osm, 0.34), 'rgba(255,255,255,0.82)', 0, 1, 0.82);
+        const adhA = clamp(state.adh / 100, 0.08, 1);
+        for (const cy of [255, 305, 355, 405, 445]) {
+          const pAq = proj(740, cy, 36);
+          if (!pAq) continue;
+          ctx.fillStyle = `rgba(14, 165, 233, ${adhA})`; ctx.beginPath(); ctx.arc(pAq.sx, pAq.sy, (2.4 + 2.5 * adhA) * pAq.scale, 0, Math.PI * 2); ctx.fill();
+        }
+        const pYelCap = proj(758, 474, 38);
+        if (pYelCap) {
+          const cw = 40 * pYelCap.scale, ch = 22 * pYelCap.scale;
+          ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(pYelCap.sx - cw / 2, pYelCap.sy - ch / 2, cw, ch, 5); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1;
+          for (let dx = -cw * 0.32; dx <= cw * 0.33; dx += cw * 0.16) { ctx.beginPath(); ctx.moveTo(pYelCap.sx + dx, pYelCap.sy - ch * 0.42); ctx.lineTo(pYelCap.sx + dx, pYelCap.sy + ch * 0.42); ctx.stroke(); }
+        }
+        ctx.restore();
+
+        // NƯỚC TIỂU Bottle
+        ctx.save(); ctx.globalAlpha = dimExcept(['bottle', 'cd']);
+        const pBotTop = proj(758, 504, 38), pBotMid = proj(758, 574, 38);
+        if (pBotTop && pBotMid) {
+          const sc = pBotMid.scale, bw = 66 * sc, bh = 122 * sc, bx = pBotMid.sx, by = pBotMid.sy;
+          const pBotSh = proj(768, 584, 2);
+          if (pBotSh) { ctx.fillStyle = 'rgba(42,26,12,0.24)'; ctx.beginPath(); ctx.roundRect(pBotSh.sx - bw / 2, pBotSh.sy - bh / 2, bw, bh, 14 * sc); ctx.fill(); }
+          ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 4 * sc;
+          ctx.beginPath(); ctx.moveTo(pBotTop.sx, pBotTop.sy - 20 * sc); ctx.lineTo(pBotTop.sx, pBotTop.sy + 4 * sc); ctx.stroke();
+          for (const d of drips) {
+            const pd = proj(758, d.y, 38);
+            if (!pd) continue;
+            ctx.fillStyle = getUrineColor(model.osm); ctx.beginPath(); ctx.ellipse(pd.sx, pd.sy, 3.6 * pd.scale, 5.2 * pd.scale, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(bx - 16 * sc, by - bh / 2 - 12 * sc, 32 * sc, 11 * sc, 3); ctx.fill(); ctx.stroke();
+
+          ctx.save(); ctx.beginPath(); ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 14 * sc);
+          ctx.fillStyle = 'rgba(248,250,252,0.34)'; ctx.fill(); ctx.clip();
+          const liqTop = by + bh / 2 - bh * state.bottleLevel;
+          ctx.fillStyle = getUrineRGBA(model.osm, 0.86);
+          ctx.beginPath(); ctx.moveTo(bx - bw / 2, by + bh / 2); ctx.lineTo(bx - bw / 2, liqTop);
+          for (let xw = -bw / 2; xw <= bw / 2; xw += 8) ctx.lineTo(bx + xw, liqTop + Math.sin(animTime * 4 + xw * 0.14) * 2.2 * sc);
+          ctx.lineTo(bx + bw / 2, by + bh / 2); ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.strokeStyle = 'rgba(100,116,139,0.45)'; ctx.lineWidth = 1;
+          ctx.fillRect(bx - bw * 0.44, by - 14 * sc, bw * 0.88, 26 * sc); ctx.strokeRect(bx - bw * 0.44, by - 14 * sc, bw * 0.88, 26 * sc);
+          ctx.fillStyle = '#0f172a'; ctx.font = `800 ${Math.max(8, Math.round(10.5 * sc))}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NƯỚC TIỂU', bx, by - 1 * sc); ctx.restore();
+
+          ctx.strokeStyle = 'rgba(100,116,139,0.72)'; ctx.lineWidth = 1.8 * sc;
+          ctx.beginPath(); ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 14 * sc); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.roundRect(bx - bw * 0.36, by - bh * 0.42, 6 * sc, bh * 0.84, 3); ctx.fill();
+        }
+        ctx.restore();
+
+        // Particles
+        if (state.showParticles) {
+          for (const p of particles) {
+            const sp = TUBES[p.mode]; if (!sp) continue;
+            const pt = sampleSpline3D(sp, p.u), pr = proj(pt.x + p.off * 0.45, pt.y + p.off * 0.45, pt.z + 2);
+            if (!pr) continue;
+            const st = P_STYLE[p.type], r = Math.max(1.8, st.r * pr.scale);
+            ctx.save(); ctx.fillStyle = st.col; ctx.strokeStyle = st.rim; ctx.lineWidth = 0.9;
+            if (p.type === 'glucose') {
+              ctx.beginPath(); ctx.moveTo(pr.sx, pr.sy - r); ctx.lineTo(pr.sx + r, pr.sy); ctx.lineTo(pr.sx, pr.sy + r); ctx.lineTo(pr.sx - r, pr.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (p.type === 'waste') {
+              ctx.beginPath(); ctx.moveTo(pr.sx, pr.sy - r); ctx.lineTo(pr.sx + r, pr.sy + r * 0.85); ctx.lineTo(pr.sx - r, pr.sy + r * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+              ctx.beginPath(); ctx.arc(pr.sx, pr.sy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(pr.sx - r * 0.28, pr.sy - r * 0.28, r * 0.28, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        const hlId = state.hoverPart || state.selectedPart;
+        if (hlId) {
+          const hs = HOTSPOTS.find(h => h.id === hlId);
+          if (hs) {
+            const ph = proj(hs.x, hs.y, hs.z);
+            if (ph) {
+              ctx.save(); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+              ctx.beginPath(); ctx.arc(ph.sx, ph.sy, hs.r * ph.scale * (0.96 + 0.05 * Math.sin(animTime * 5)), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            }
+          }
+        }
+
+        if (state.showLabels) {
+          drawPhotoLabel('Động mạch đến', 132, 86,  228, 156, 40, hlId === 'afferent');
+          drawPhotoLabel('Động mạch đi',  132, 304, 224, 222, 38, hlId === 'efferent');
+          drawPhotoLabel('Nang Bowman',   456, 62,  412, 134, 58, hlId === 'bowman');
+          drawPhotoLabel('Cầu thận',      556, 128, 396, 184, 66, hlId === 'glomerulus');
+          drawPhotoLabel('Ống lượn gần',  220, 422, 412, 348, 22, hlId === 'pct');
+          drawPhotoLabel('Quai Henle',    382, 476, 502, 478, 20, hlId === 'loop');
+          drawPhotoLabel('Ống lượn xa',   718, 134, 658, 218, 34, hlId === 'dct');
+          drawPhotoLabel('Ống góp',       948, 342, 766, 342, 36, hlId === 'cd');
+          drawPhotoLabel('Dịch lọc',      948, 566, 788, 578, 38, hlId === 'bottle');
+        }
+        ctx.restore();
+      }
+
+      function showPartInfo(id) {
+        state.selectedPart = id;
+        const info = PART_INFO[id]; if (!info) return;
+        document.getElementById('explainTitle').textContent = info.title;
+        document.getElementById('explainBadge').textContent = info.badge;
+        document.getElementById('explainBody').innerHTML = info.body;
+      }
+
+      function updateUI() {
+        model = computeModel();
+        document.getElementById('outGFR').textContent = `${model.gfr.toFixed(0)} mL/p`;
+        document.getElementById('outUrineDay').textContent = `${model.urineLDay.toFixed(2)} L`;
+        document.getElementById('outBottle').textContent = `${Math.round(state.bottleLevel * 100)}%`;
+        document.getElementById('outOsm').textContent = `${model.osm} mOsm`;
+        const vEl = document.getElementById('outValve');
+        vEl.textContent = state.valve === 1 ? 'Mở 100%' : (state.valve === 0.5 ? 'Điều tiết 50%' : 'Đang khóa (0%)');
+        vEl.style.color = state.valve === 0 ? 'var(--error)' : 'var(--primary)';
+        document.getElementById('outSyringe').textContent = state.syringeAnim === 'pushing' ? 'Đang bơm bài tiết...' : (state.syringeAnim === 'refilling' ? 'Đang nạp lại...' : 'Sẵn sàng (nhấn bơm)');
+        const gEl = document.getElementById('outGlucose');
+        if (model.gluSpill > 2) { gEl.textContent = `Dương tính (+${Math.round(model.gluSpill)} mg/dL)`; gEl.style.color = 'var(--warning)'; }
+        else { gEl.textContent = 'Không có (0)'; gEl.style.color = 'var(--success)'; }
+
+        document.getElementById('slPressure').value = state.pressure;
+        document.getElementById('lblPressure').textContent = `${state.pressure} mmHg`;
+        document.getElementById('slADH').value = state.adh;
+        document.getElementById('lblADH').textContent = `${state.adh}%`;
+        document.getElementById('slGlu').value = state.glucose;
+        document.getElementById('lblGlu').textContent = `${state.glucose} mg/dL`;
+        document.getElementById('slSpeed').value = state.speed;
+        document.getElementById('lblSpeed').textContent = `${state.speed.toFixed(1)}×`;
+      }
+
+      const hud3D = document.getElementById('hud3D'), hud3DHint = document.getElementById('hud3DHint'), hud3DZoom = document.getElementById('hud3DZoom'), btnAutoOrbit = document.getElementById('btnAutoOrbit');
+      function applyCamPreset(key) {
+        const p = CAM_PRESETS[key]; if (!p) return;
+        cam.tYaw = p.yaw; cam.tPitch = p.pitch; cam.tZoom = p.zoom; cam.tPanX = p.panX; cam.tPanY = p.panY;
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+      }
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        const is3D = mode === '3d';
+        document.getElementById('btnView2D').classList.toggle('active', !is3D);
+        document.getElementById('btnView3D').classList.toggle('active', is3D);
+        hud3D.style.display = is3D ? 'flex' : 'none';
+        hud3DHint.style.display = is3D ? 'block' : 'none';
+        hud3DZoom.style.display = is3D ? 'flex' : 'none';
+        if (is3D) { applyCamPreset('iso'); cam.yaw = -0.05; cam.pitch = 0.08; cam.zoom = 1.0; }
+      }
+
+      document.getElementById('btnView2D').addEventListener('click', () => setViewMode('2d'));
+      document.getElementById('btnView3D').addEventListener('click', () => setViewMode('3d'));
+      document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => { cam.autoOrbit = false; btnAutoOrbit.classList.remove('active'); applyCamPreset(b.dataset.cam); }));
+      btnAutoOrbit.addEventListener('click', () => { cam.autoOrbit = !cam.autoOrbit; btnAutoOrbit.classList.toggle('active', cam.autoOrbit); });
+      document.getElementById('btnZIn').addEventListener('click', () => { cam.tZoom = clamp(cam.tZoom * 1.16, 0.65, 2.2); });
+      document.getElementById('btnZOut').addEventListener('click', () => { cam.tZoom = clamp(cam.tZoom / 1.16, 0.65, 2.2); });
+      document.getElementById('btnZReset').addEventListener('click', () => applyCamPreset('iso'));
+
+      const btnPlay = document.getElementById('btnPlay');
+      btnPlay.addEventListener('click', () => {
+        state.running = !state.running;
+        btnPlay.textContent = state.running ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+        document.getElementById('fpsInfo').textContent = state.running ? 'Trạng thái: Đang chảy' : 'Trạng thái: Tạm dừng';
+      });
+      document.getElementById('btnInject').addEventListener('click', triggerSyringeInjection);
+      document.getElementById('btnEmptyBottle').addEventListener('click', () => { state.bottleLevel = 0.08; updateUI(); });
+      document.getElementById('btnToggleValve').addEventListener('click', () => {
+        state.valve = state.valve === 1 ? 0.5 : (state.valve === 0.5 ? 0 : 1);
+        showPartInfo('valve'); updateUI();
+      });
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        Object.assign(state, SCENARIOS.normal);
+        state.speed = 1.0; state.bottleLevel = 0.30; state.tourStep = 0; state.selectedPart = null;
+        document.querySelectorAll('.sc-btn').forEach(b => b.classList.toggle('active', b.dataset.sc === 'normal'));
+        document.querySelectorAll('.tour-btn').forEach(b => b.classList.toggle('active', b.dataset.tour === '0'));
+        updateUI(); seedAll();
+      });
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        const el = document.getElementById('boardCard');
+        if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen();
+        else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      });
+      const btnTheme = document.getElementById('btnTheme');
+      btnTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        btnTheme.textContent = isDark ? '🌙 Tối' : '☀ Sáng';
+      });
+
+      const TOUR_EXPLAIN = {
+        0: { title: 'Tổng quan Mô hình động Nephron — Nhà máy lọc máu của thận', badge: 'Nhấn trực tiếp vào các bộ phận', body: 'Máu giàu chất thải theo <strong>Động mạch đến</strong> vào <strong>Cầu thận</strong> (cuộn mao mạch đỏ bên trong chai <strong>Nang Bowman</strong>). Dịch lọc qua màng chảy xuống <strong>Ống lượn gần</strong>, qua <strong>van xanh</strong> vào <strong>Quai Henle</strong> hình chữ U, nhận thêm chất bài tiết từ <strong>ống tiêm đỏ</strong> tại <strong>Ống lượn xa</strong> và đổ qua <strong>Ống góp</strong> xuống chai <strong>NƯỚC TIỂU</strong>.' },
+        1: { title: 'Bước 1: Siêu lọc máu tại Cầu thận & Nang Bowman', badge: 'Áp suất đẩy dịch lọc qua màng', body: 'Máu đỏ từ <strong>Động mạch đến</strong> vào cuộn <strong>Cầu thận</strong>. Do <strong>Động mạch đi</strong> hẹp hơn nên áp suất lọc tăng cao, đẩy nước, Glucose, Na⁺ và Urea ra khoang <strong>Nang Bowman</strong> thành nước tiểu đầu (~180 L/ngày), giữ lại hồng cầu và protein.' },
+        2: { title: 'Bước 2: Tái hấp thu mạnh tại Ống lượn gần & Quai Henle', badge: 'Giữ lại 99% nước & chất dinh dưỡng', body: 'Dịch lọc qua nắp xanh vào <strong>Ống lượn gần</strong> (hấp thu 100% Glucose và ~65% nước/muối về ống máu đỏ), rồi đi qua <strong>van xanh</strong> xuống <strong>Quai Henle</strong> hình chữ U giúp cô đặc dịch lọc mạnh nhờ cơ chế nhân ngược dòng.' },
+        3: { title: 'Bước 3: Bài tiết chủ động tại Ống lượn xa (Ống tiêm đỏ)', badge: 'Đào thải thêm H⁺, K⁺ & chất độc', body: 'Tại <strong>Ống lượn xa</strong>, thành ống tiếp tục tinh chỉnh Na⁺ và bài tiết chủ động H⁺, K⁺, chất độc từ máu vào dịch lọc — mô phỏng trực quan bằng thao tác <strong>đẩy pít-tông Ống tiêm đỏ</strong>!' },
+        4: { title: 'Bước 4: Cô đặc tại Ống góp & Thu Nước tiểu chính thức', badge: 'Điều hòa bởi Hormone ADH', body: 'Dịch chảy dọc trụ trong suốt <strong>Ống góp</strong>. Khi tăng thanh trượt <strong>ADH</strong>, các lỗ thấm nước xanh mở ra hút nước ngược lại cơ thể khiến giọt nước tiểu nhỏ xuống chai <strong>NƯỚC TIỂU</strong> ít đi nhưng có màu vàng đậm hơn.' }
+      };
+      document.querySelectorAll('.tour-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tourStep = Number(btn.dataset.tour); state.selectedPart = null;
+          document.querySelectorAll('.tour-btn').forEach(b => b.classList.toggle('active', b === btn));
+          const info = TOUR_EXPLAIN[state.tourStep];
+          document.getElementById('explainTitle').textContent = info.title;
+          document.getElementById('explainBadge').textContent = info.badge;
+          document.getElementById('explainBody').innerHTML = info.body;
+          if (state.tourStep === 3) triggerSyringeInjection();
+          if (state.viewMode === '3d') applyCamPreset(state.tourStep === 1 ? 'bowman' : (state.tourStep === 2 || state.tourStep === 3 ? 'loop' : 'iso'));
+        });
+      });
+
+      document.querySelectorAll('.sc-btn').forEach(btn => btn.addEventListener('click', () => {
+        Object.assign(state, SCENARIOS[btn.dataset.sc]);
+        document.querySelectorAll('.sc-btn').forEach(b => b.classList.toggle('active', b === btn));
+        updateUI();
+      }));
+      const clearSc = () => document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('slPressure').addEventListener('input', e => { state.pressure = Number(e.target.value); clearSc(); updateUI(); });
+      document.getElementById('slADH').addEventListener('input', e => { state.adh = Number(e.target.value); clearSc(); updateUI(); });
+      document.getElementById('slGlu').addEventListener('input', e => { state.glucose = Number(e.target.value); clearSc(); updateUI(); });
+      document.getElementById('slSpeed').addEventListener('input', e => { state.speed = Number(e.target.value); updateUI(); });
+      document.getElementById('chkLabels').addEventListener('change', e => { state.showLabels = e.target.checked; });
+      document.getElementById('chkParticles').addEventListener('change', e => { state.showParticles = e.target.checked; });
+
+      const hoverTip = document.getElementById('hoverTip');
+      const getCanvasPos = e => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+      const hitHotspot = (x, y) => {
+        for (const h of HOTSPOTS) { const p = proj(h.x, h.y, h.z); if (p && Math.hypot(x - p.sx, y - p.sy) <= h.r * p.scale) return h; }
+        return null;
+      };
+
+      canvas.addEventListener('mousedown', e => {
+        if (state.viewMode !== '3d') return;
+        cam.dragging = true; cam.dragDist = 0; cam.lastX = e.clientX; cam.lastY = e.clientY; canvas.style.cursor = 'grabbing';
+      });
+      window.addEventListener('mouseup', () => { if (cam.dragging) { cam.dragging = false; canvas.style.cursor = state.viewMode === '3d' ? 'grab' : 'default'; } });
+      window.addEventListener('mousemove', e => {
+        if (!cam.dragging || state.viewMode !== '3d') return;
+        const dx = e.clientX - cam.lastX, dy = e.clientY - cam.lastY;
+        cam.lastX = e.clientX; cam.lastY = e.clientY; cam.dragDist += Math.hypot(dx, dy);
+        if (cam.dragDist > 4) { cam.autoOrbit = false; btnAutoOrbit.classList.remove('active'); }
+        if (e.shiftKey || e.buttons === 2) { cam.tPanX = clamp(cam.tPanX - dx / cam.zoom, -300, 300); cam.tPanY = clamp(cam.tPanY - dy / cam.zoom, -220, 220); }
+        else { cam.tYaw = clamp(cam.tYaw + dx * 0.0075, -1.15, 1.15); cam.tPitch = clamp(cam.tPitch - dy * 0.0075, -0.35, 1.10); }
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+      });
+      canvas.addEventListener('wheel', e => { if (state.viewMode !== '3d') return; e.preventDefault(); cam.tZoom = clamp(cam.tZoom * (e.deltaY < 0 ? 1.1 : 0.91), 0.65, 2.2); }, { passive: false });
+      canvas.addEventListener('contextmenu', e => { if (state.viewMode === '3d') e.preventDefault(); });
+      canvas.addEventListener('touchstart', e => {
+        if (state.viewMode !== '3d' || e.touches.length !== 1) return;
+        cam.dragging = true; cam.dragDist = 0; cam.lastX = e.touches[0].clientX; cam.lastY = e.touches[0].clientY;
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (!cam.dragging || state.viewMode !== '3d' || e.touches.length !== 1) return;
+        e.preventDefault();
+        const dx = e.touches[0].clientX - cam.lastX, dy = e.touches[0].clientY - cam.lastY;
+        cam.lastX = e.touches[0].clientX; cam.lastY = e.touches[0].clientY; cam.dragDist += Math.hypot(dx, dy);
+        cam.autoOrbit = false; btnAutoOrbit.classList.remove('active');
+        cam.tYaw = clamp(cam.tYaw + dx * 0.008, -1.15, 1.15); cam.tPitch = clamp(cam.tPitch - dy * 0.008, -0.35, 1.10);
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => { cam.dragging = false; });
+
+      canvas.addEventListener('mousemove', e => {
+        if (cam.dragging) return;
+        const { x, y } = getCanvasPos(e), h = hitHotspot(x, y);
+        state.hoverPart = h ? h.id : null;
+        canvas.style.cursor = h ? 'pointer' : (state.viewMode === '3d' ? 'grab' : 'default');
+        hoverTip.style.display = h ? 'block' : 'none';
+        if (h) hoverTip.textContent = h.tip;
+      });
+      canvas.addEventListener('mouseleave', () => { state.hoverPart = null; hoverTip.style.display = 'none'; });
+      canvas.addEventListener('click', e => {
+        if (state.viewMode === '3d' && cam.dragDist > 6) return;
+        const { x, y } = getCanvasPos(e), h = hitHotspot(x, y);
+        if (!h) return;
+        if (h.id === 'valve') { state.valve = state.valve === 1 ? 0.5 : (state.valve === 0.5 ? 0 : 1); showPartInfo('valve'); updateUI(); }
+        else if (h.id === 'syringe') { triggerSyringeInjection(); updateUI(); }
+        else showPartInfo(h.id);
+      });
+
+      window.addEventListener('resize', renderScene);
+
+      let lastTs = performance.now(), uiTickAcc = 0;
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        if (state.running) {
+          animTime += dt * state.speed; updateSim(dt); uiTickAcc += dt;
+          if (uiTickAcc > 0.25) {
+            uiTickAcc = 0;
+            document.getElementById('outBottle').textContent = `${Math.round(state.bottleLevel * 100)}%`;
+            document.getElementById('outSyringe').textContent = state.syringeAnim === 'pushing' ? 'Đang bơm bài tiết...' : (state.syringeAnim === 'refilling' ? 'Đang nạp lại...' : 'Sẵn sàng (nhấn bơm)');
+          }
+        }
+        if (state.viewMode === '3d') {
+          if (cam.autoOrbit && !cam.dragging) cam.tYaw = Math.sin(animTime * 0.45) * 0.55;
+          const damp = 1 - Math.exp(-9 * dt);
+          cam.yaw += (cam.tYaw - cam.yaw) * damp; cam.pitch += (cam.tPitch - cam.pitch) * damp;
+          cam.zoom += (cam.tZoom - cam.zoom) * damp; cam.panX += (cam.tPanX - cam.panX) * damp; cam.panY += (cam.tPanY - cam.panY) * damp;
+        }
+        renderScene();
+        requestAnimationFrame(tick);
+      }
+
+      updateUI(); seedAll(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
